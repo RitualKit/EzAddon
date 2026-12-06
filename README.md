@@ -18,6 +18,7 @@ A small, fast Windows app for finding and installing **World of Warcraft: Foreve
 - See what you've installed, check for updates, update one addon or all of them, and uninstall.
 - **Scan for addons** finds addons you installed by hand or with another manager, identifies the exact version on CurseForge, and adds them to My Addons for update checks.
 - Close to the system tray. EzAddon checks for addon updates in the background and shows a Windows notification when there are new ones.
+- Optionally start with Windows: EzAddon starts quietly in the tray when you sign in.
 - EzAddon updates itself: new versions install automatically when it starts.
 - It only shows WoW Forever. Retail, Classic and other games are hidden.
 
@@ -96,7 +97,12 @@ If the check fails you can still click **Save anyway** and browse; any error the
 
 EzAddon checks GitHub for a new version shortly after it starts and every 6 hours. With **Settings → Update EzAddon automatically** on (the default), a new version found at startup installs right away and EzAddon restarts. Otherwise a banner offers **Restart and update**. Updates are signed, and EzAddon only installs builds signed with the project's key.
 
-## System tray
+## System tray and starting with Windows
+
+**Settings → Start EzAddon when I sign in to Windows** adds EzAddon to your Windows startup apps. It's off by default.
+- With **Close to tray** on, a sign-in launch starts in the tray without opening a window. It uses only a few MB until you open it, and keeps checking for addon updates in the background.
+- A sign-in launch never installs an EzAddon update on its own, since the installer window would pop up unexpectedly. It shows a notification instead.
+- You can also turn it off in Windows under **Settings → Apps → Startup**. Uninstalling EzAddon removes the startup entry; updating keeps it.
 
 - **Left-click** the tray icon to open EzAddon.
 - **Right-click** it for **Open EzAddon**, **Check for updates** and **Quit EzAddon**.

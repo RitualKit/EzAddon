@@ -12,7 +12,9 @@
   "app": {
     "windows": [
       {
-        "title": "EzAddon \u2014 WoW Forever addons",
+        "label": "main",
+        "create": false,
+        "title": "EzAddon — WoW Forever addons",
         "width": 1180,
         "height": 760,
         "minWidth": 820,

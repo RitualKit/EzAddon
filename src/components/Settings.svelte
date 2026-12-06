@@ -21,13 +21,35 @@
   let autoUpdateApp = $state(app.settings?.autoUpdateApp ?? true);
   let version = $state("");
   let checkingApp = $state(false);
+  // The sign-in entry lives in Windows, not in settings.json, so read it.
+  let launchAtLogin = $state(false);
+  let launchBusy = $state(false);
   onMount(async () => {
     try {
       version = await api.appVersion();
     } catch {
       version = "";
     }
+    try {
+      launchAtLogin = await api.getLaunchAtLogin();
+    } catch {
+      launchAtLogin = false;
+    }
   });
+
+  async function toggleLaunchAtLogin() {
+    launchBusy = true;
+    const wanted = launchAtLogin;
+    try {
+      launchAtLogin = await api.setLaunchAtLogin(wanted);
+      toast("success", launchAtLogin ? "EzAddon will start when you sign in to Windows." : "EzAddon won't start at sign-in.");
+    } catch (e) {
+      launchAtLogin = !wanted;
+      toast("error", toAppError(e).message);
+    } finally {
+      launchBusy = false;
+    }
+  }
 
   async function checkApp() {
     checkingApp = true;
@@ -233,7 +255,18 @@
       </section>
 
       <section>
-        <h2>System tray</h2>
+        <h2>Startup and tray</h2>
+        <label class="toggle">
+          <input type="checkbox" bind:checked={launchAtLogin} disabled={launchBusy} onchange={toggleLaunchAtLogin} />
+          <span>
+            <strong>Start EzAddon when I sign in to Windows</strong>
+            <span class="muted small">
+              {closeToTray
+                ? "It starts quietly in the system tray, using only a few MB, and checks for addon updates in the background."
+                : "The EzAddon window opens when you sign in. Turn on Close to tray to start in the tray instead."}
+            </span>
+          </span>
+        </label>
         <label class="toggle">
           <input type="checkbox" bind:checked={closeToTray} onchange={() => save()} />
           <span>

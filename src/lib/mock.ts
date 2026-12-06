@@ -78,6 +78,7 @@ let installed: InstalledAddon[] = [
   },
 ];
 const listeners: ((p: Progress) => void)[] = [];
+let launchAtLogin = false;
 
 function mockCheck(ok: boolean): KeyCheck {
   return {
@@ -159,6 +160,8 @@ const handlers: Record<string, (a: any) => unknown> = {
   },
   check_app_update: () => null,
   install_app_update: () => false,
+  get_launch_at_login: () => launchAtLogin,
+  set_launch_at_login: (a) => (launchAtLogin = !!a.enabled),
 };
 
 export const mockBackend = {

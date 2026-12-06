@@ -272,6 +272,9 @@ export const api = {
   scanAddons: () => call<ScanReport>("scan_addons"),
   checkAppUpdate: () => call<AppUpdate | null>("check_app_update"),
   installAppUpdate: () => call<boolean>("install_app_update"),
+  /** Whether EzAddon starts when the user signs in to Windows. */
+  getLaunchAtLogin: () => call<boolean>("get_launch_at_login"),
+  setLaunchAtLogin: (enabled: boolean) => call<boolean>("set_launch_at_login", { enabled }),
   onAppUpdate: async (cb: (e: AppUpdateEvent) => void, progress: (received: number, total: number | null) => void) =>
     (await backend).listenAppUpdate(cb, progress),
   appVersion: async () => (await backend).appVersion(),

@@ -1,4 +1,5 @@
 mod app_update;
+mod autostart;
 mod curseforge;
 mod error;
 mod webview_memory;
@@ -764,6 +765,7 @@ pub fn run() {
         // Must be first: a second launch just reopens the running instance.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_main(app)))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::Builder::new().arg(autostart::ARG).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -820,7 +822,15 @@ pub fn run() {
             if let Err(e) = tray::setup(app) {
                 eprintln!("system tray unavailable: {e}");
             }
-            app_update::start_background_checks(app.handle());
+            // Launched at sign-in with the tray available: stay in the tray and
+            // don't create the window (or its WebView2 processes) until asked.
+            let quiet = autostart::launched_at_login()
+                && tray::is_available()
+                && app.state::<AppState>().settings().close_to_tray;
+            if !quiet {
+                tray::show_main(app.handle());
+            }
+            app_update::start_background_checks(app.handle(), !quiet);
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -846,6 +856,8 @@ pub fn run() {
             scan_addons,
             check_updates,
             app_update::check_app_update,
+            autostart::get_launch_at_login,
+            autostart::set_launch_at_login,
             app_update::install_app_update,
         ])
         .build(tauri::generate_context!())

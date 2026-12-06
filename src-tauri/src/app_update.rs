@@ -76,9 +76,10 @@ pub async fn install(app: &AppHandle) -> AppResult<bool> {
 }
 
 /// Checks shortly after launch and then every few hours. With automatic
-/// updates on, an update found at launch is installed right away; later
-/// ones are announced and installed when the user chooses.
-pub fn start_background_checks(app: &AppHandle) {
+/// updates on, an update found at launch is installed right away (unless
+/// `install_at_launch` is false, e.g. a quiet start at sign-in, where the
+/// installer popping up would be a surprise); others are announced.
+pub fn start_background_checks(app: &AppHandle, install_at_launch: bool) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(FIRST_CHECK_AFTER).await;
@@ -86,7 +87,7 @@ pub fn start_background_checks(app: &AppHandle) {
         loop {
             if let Ok(Some(update)) = check(&app).await {
                 let auto = app.state::<AppState>().settings().auto_update_app;
-                if first && auto {
+                if first && auto && install_at_launch {
                     if let Err(e) = install(&app).await {
                         let _ = app.emit("app-update", serde_json::json!({ "state": "error", "message": e.to_string() }));
                     }
